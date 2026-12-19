@@ -1,19 +1,19 @@
 # Generates default.nix for the llmpublic development shell.
-# Run with: Rscript default.R   (requires the rix package)
+# Run with: Rscript default.R   (requires the rix package). Add packages to DESCRIPTION, not here.
 
 library(rix)
 
-r_pkgs <- c(
-  # Imports
-  "checkmate", "cli", "DBI", "dplyr", "duckdb", "htmltools", "jsonlite",
-  "purrr", "scales", "tibble",
-  # Development
-  "devtools", "testthat", "roxygen2", "withr",
-  # Optional: browser-engine test of the hover popup (skipped when absent)
-  "chromote"
-) |>
-  unique() |>
-  sort()
+# The package list comes from DESCRIPTION (Imports and Suggests), its one home.
+# Base packages such as utils ship with R and are not Nix packages.
+desc <- read.dcf("DESCRIPTION", fields = c("Imports", "Suggests"))
+deps <- unlist(strsplit(desc[!is.na(desc)], ","))
+deps <- trimws(sub("\\(.*\\)", "", deps))
+deps <- setdiff(deps[nzchar(deps)], rownames(installed.packages(priority = "base")))
+
+# Development tools: needed in the shell, not by the package, so not in DESCRIPTION.
+dev_pkgs <- c("devtools", "roxygen2")
+
+r_pkgs <- sort(unique(c(deps, dev_pkgs)))
 
 rix(
   date = "2026-10-13",
