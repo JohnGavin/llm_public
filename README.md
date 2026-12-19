@@ -38,8 +38,8 @@ nix-shell default.nix
 Rscript -e 'devtools::load_all()'
 ```
 
-Do not use `install.packages()` inside the Nix shell: add packages to
-`default.R` and regenerate `default.nix` instead.
+Do not use `install.packages()` inside the Nix shell: add the package to
+`DESCRIPTION`, then regenerate `default.nix` by running `default.R`.
 
 ## Functions
 
